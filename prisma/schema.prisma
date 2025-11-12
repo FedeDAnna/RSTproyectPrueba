@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = "postgresql://postgres:fede1234@localhost:5434/pruebarst"
+}
+
+model Producto {
+  id             Int      @id @default(autoincrement())
+  nombre         String
+  precioUnitario Float
+  stock          Int
+  descripcion    String?
+  disponible     Boolean
+  deletedAt      DateTime?
+  detalles       DetalleFactura[]
+}
+
+model Usuario {
+  id              Int      @id @default(autoincrement())
+  disponible      Boolean
+  email           String   @unique
+  password        String
+  fechaNacimiento DateTime
+  dni             String
+  nombreCompleto  String
+  sexo            String
+  estadoCivil     String
+  deletedAt       DateTime? 
+  facturas        Factura[]
+}
+
+model Factura {
+  id             Int      @id @default(autoincrement())
+  disponible     Boolean
+  fecha          DateTime
+  total          Float
+  nombreFantasia String
+  fechaFundacion String
+
+  usuarioId      Int
+  usuario        Usuario          @relation(fields: [usuarioId], references: [id])
+  detalles       DetalleFactura[]
+
+  deletedAt      DateTime?
+}
+
+model DetalleFactura {
+  id          Int       @id @default(autoincrement())
+  disponible  Boolean
+  subtotal    Float
+  cantidad    Int
+
+  facturaId   Int
+  factura     Factura     @relation(fields: [facturaId], references: [id])
+  productoId  Int
+  producto    Producto    @relation(fields: [productoId], references: [id])
+
+  deletedAt   DateTime?
+
+}
